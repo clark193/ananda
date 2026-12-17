@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#12060b">
+<meta name="description" content="Chega mais perto.">
+<meta property="og:title" content="Ananda">
+<meta property="og:description" content="Chega mais perto.">
+<title>Ananda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='.2' stop-color='%23efe6da'/%3E%3Cstop offset='.6' stop-color='%23a3121f'/%3E%3Cstop offset='1' stop-color='%2312060b'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@500;700&family=Familjen+Grotesk:wght@400..700&family=Reenie+Beanie&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="fechado">
+
+<canvas id="aura" aria-hidden="true"></canvas>
+<canvas id="particulas" aria-hidden="true"></canvas>
+<div id="grao" aria-hidden="true"></div>
+
+<button id="som" type="button" aria-pressed="true" aria-label="Som" hidden>
+  <span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+  <span id="som-texto">Som ligado</span>
+</button>
+
+<div id="portal">
+  <p id="portal-frase"></p>
+  <button id="orbe" type="button" aria-describedby="portal-dica">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" pathLength="1"/></svg>
+    <span class="so-leitor">Abrir</span>
+  </button>
+  <p id="portal-dica">Segure a luz para plantar</p>
+</div>
+
+<main id="palco" inert>
+  <section id="nome" class="cena" style="--alt:170">
+    <div class="fixo">
+      <h1 class="so-leitor">Ananda</h1>
+      <p id="nome-frase"></p>
+    </div>
+  </section>
+
+  <section id="sentido" class="cena" style="--alt:270">
+    <div class="fixo"><p id="sentido-texto"></p></div>
+  </section>
+
+  <section id="conversa" class="cena" style="--alt:130">
+    <div class="fixo">
+      <div class="conversa-caixa">
+        <h2 id="conversa-titulo"></h2>
+        <ol id="bolhas" aria-live="polite"></ol>
+        <div id="digitador" aria-hidden="true"><span id="rascunho"></span><b></b><em><svg viewBox="0 0 24 24"><path d="M3 11.5 21 3l-6.5 18-3.2-7.3z"/></svg></em></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="laminas" class="cena" style="--alt:150">
+    <div class="fixo">
+      <canvas id="corte" aria-hidden="true"></canvas>
+      <div class="laminas-texto">
+        <h2 id="laminas-frase" aria-live="polite"></h2>
+        <button id="lancar" type="button" class="botao claro">Lançar lâmina</button>
+      </div>
+      <div id="ace" aria-hidden="true"><b>Ace</b></div>
+    </div>
+  </section>
+
+  <section id="jardim" class="cena" style="--alt:150">
+    <div class="fixo">
+      <canvas id="flores" aria-hidden="true"></canvas>
+      <div class="jardim-texto">
+        <h2 id="jardim-frase" aria-live="polite"></h2>
+        <button id="plantar" type="button" class="botao claro">Plantar uma flor</button>
+        <p id="jardim-conta"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="bilhetes" class="cena" style="--alt:140">
+    <div class="fixo">
+      <h2 id="bilhetes-titulo"></h2>
+      <div id="pilha"></div>
+      <button id="proximo" type="button" class="botao claro">Próximo bilhete</button>
+    </div>
+  </section>
+
+  <section id="final" class="cena" style="--alt:100">
+    <div class="fixo">
+      <div id="final-corpo" aria-live="polite">
+        <h2 id="final-titulo"></h2>
+        <p id="final-texto"></p>
+      </div>
+      <button id="apagar" type="button" class="botao cheio"></button>
+      <button id="voltar" type="button" class="botao claro" hidden></button>
+    </div>
+  </section>
+</main>
+
+<canvas id="petalas" aria-hidden="true"></canvas>
+<div id="clarao" aria-hidden="true"></div>
+
+<script src="mensagens.js"></script>
+<script src="musica.js"></script>
+<script src="aura.js"></script>
+<script src="particulas.js"></script>
+<script src="petalas.js"></script>
+<script src="conversa.js"></script>
+<script src="laminas.js"></script>
+<script src="jardim.js"></script>
+<script src="bilhetes.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

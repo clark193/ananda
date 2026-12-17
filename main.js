@@ -16,20 +16,11 @@
   for (let i = 0; i < gi.data.length; i += 4) { gi.data[i] = gi.data[i + 1] = gi.data[i + 2] = R() * 255; gi.data[i + 3] = 255; }
   gx.putImageData(gi, 0, 0); $("grao").style.backgroundImage = `url(${gr.toDataURL()})`;
 
-  /* Qualidade: comeca no maximo e desce sozinha se o aparelho nao acompanhar.
+  /* Qualidade: sempre no maximo. Os niveis 1 a 3 sao mais leves e so valem se alguem chamar qualidade(n).
      [pixels no maximo, fracao das particulas, copias coloridas do glitch] */
-  const NIVEIS = [[2.4e6, 1, true], [1.2e6, .75, true], [6e5, .55, false], [3e5, .5, false]];
-  const unica = $("unica"), ux = unica.getContext("2d", { alpha: false }); let nivel = 0, soma = 0, conta = 0, folga = 1.5;
-  function qualidade(n) { nivel = Math.min(3, n); soma = conta = 0; folga = .5; document.body.dataset.nivel = nivel; Particulas.aliviar(NIVEIS[nivel][1], NIVEIS[nivel][2]); medir(true); }
-  function semPlaca() { // navegador desenhando sem placa de video
-    try { const g = document.createElement("canvas").getContext("webgl"), e = g.getExtension("WEBGL_debug_renderer_info"), n = g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension("WEBGL_lose_context").loseContext(); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n); } catch (e) { return false; }
-  }
-  function observar(bruto) {
-    if (bruto > .7 || (folga -= bruto) > 0 || nivel > 2) return; // aba escondida ou acabou de mudar
-    soma += bruto; if (++conta < 12 || (soma < 1 && conta < 45)) return;
-    const m = soma / conta; soma = conta = 0; if (m > 1 / 42) qualidade(nivel + (m > .06 ? 2 : 1));
-  }
-
+  const NIVEIS = [[Infinity, 1, true], [1.2e6, .75, true], [6e5, .55, false], [3e5, .5, false]];
+  const unica = $("unica"), ux = unica.getContext("2d", { alpha: false }); let nivel = 0;
+  function qualidade(n) { nivel = Math.min(3, n); document.body.dataset.nivel = nivel; Particulas.aliviar(NIVEIS[nivel][1], NIVEIS[nivel][2]); medir(true); }
   function medir(forca) {
     const W = innerWidth, H = innerHeight; if (!forca && W === w && H === h) return;
     const novoAsp = Math.abs(W / H - w / h) > .01 || !w; w = W; h = H; const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(NIVEIS[nivel][0] / (w * h)));
@@ -136,7 +127,6 @@
   let pulso = 0, espectro = 0;
   function quadro(agora) {
     const bruto = (agora - ant) / 1000, dt = Math.min(.05, bruto), t = (agora - t0) / 1000; ant = agora;
-    observar(bruto);
     if (tocando) {
       T = Som.relogio(Math.min(bruto, .25));
       while (prox < deixas.length && deixas[prox].t <= T) { const d = deixas[prox++]; if (T - d.t < .5 || d.t > FIM) d.f(); }
@@ -175,7 +165,7 @@
   window.Clipe = { tempo: () => T, comecar, nivel: () => nivel };
 
   const fonte = document.fonts ? document.fonts.load("800 100px 'Grenze Gotisch'", "Ananda") : Promise.resolve();
-  Promise.race([fonte.catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => { qualidade(semPlaca() ? 3 : 0); folga = 1.5; requestAnimationFrame(quadro); });
+  Promise.race([fonte.catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => { qualidade(0); requestAnimationFrame(quadro); });
   const bt = $("plantar"); bt.disabled = true; bt.textContent = "Carregando";
   Som.baixar(n => { bt.textContent = `Carregando ${n}%`; }).then(() => { bt.disabled = false; bt.textContent = RT.botao; });
 })();

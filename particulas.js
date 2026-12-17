@@ -2,8 +2,8 @@
    Todas as formas ficam na placa de vídeo; a cena só escolhe de qual para qual misturar. */
 window.Particulas = (() => {
   const tela = document.getElementById("particulas");
-  const gl = tela.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
-  if (!gl) { return { medir() {}, montar() {}, desenhar() {}, onda() {}, NOMES: [] }; }
+  const gl = tela.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: "high-performance" });
+  if (!gl) { return { medir() {}, montar() {}, desenhar() {}, onda() {}, aliviar() {}, NOMES: [] }; }
 
   const N = Math.min(innerWidth, innerHeight) < 600 ? 15000 : 26000;
   const R = Math.random, TAU = Math.PI * 2;
@@ -257,7 +257,7 @@ window.Particulas = (() => {
     return pol(.15 * Math.sqrt(R()), a, -.01);
   }
 
-  let parte = 1, bufs = [], asp = 1, onda = { x: 0, y: 0, t: 9 };
+  let usa = N, copias = true, cheio = 1.34, bufs = [], asp = 1, onda = { x: 0, y: 0, t: 9 };
   function montar(a) {
     asp = a;
     const nome = letras(a);
@@ -331,6 +331,7 @@ window.Particulas = (() => {
     NOMES: ["spike", "nome", "caveira", "poeira", "vento", "borboleta", "armas", "retrato", "bomba", "rosacea", "coroa", "lua", "morcego", "olho", "adaga", "tunel", "galaxia", "cristal", "leque", "trevo", "grave", "orbe", "rosa"],
     medir(w, h, dpr) { tela.width = w * dpr; tela.height = h * dpr; gl.viewport(0, 0, tela.width, tela.height); gl.uniform1f(p.u("uPx"), (Math.min(w, h) < 600 ? 2.1 : 2.6) * dpr); },
     montar,
+    aliviar(fracao, comCopias) { usa = Math.min(N, Math.max(N * fracao | 0, RT ? atob(RT.dados).length / 6 : 0)); copias = comCopias; cheio = fracao > .5 ? 1.34 : 2; }, // o retrato nunca perde pontos
     onda(x, y) { onda = { x, y, t: 0 }; },
     desenhar(e) { // e: tempo, forma de origem e destino, mistura e efeitos do instante
       if (!bufs.length) return;
@@ -340,14 +341,14 @@ window.Particulas = (() => {
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs[e.de]); gl.vertexAttribPointer(lA, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs[e.para]); gl.vertexAttribPointer(lB, 3, gl.FLOAT, false, 0, 0);
       u("uMix", e.k); u("uT", e.t % 1000); u("uAsp", asp); u("uAgita", calmo ? .15 : 1); u("uExpl", e.expl); u("uRaio", e.raio); u("uBipe", e.bipe); u("uGlitch", e.glitch * .55);
-      u("uRtA", a.rt); u("uRtB", b.rt); u("uPonto", RT ? (b.rt ? b : a).s / RT.linhas / .866 * tela.height * 1.34 : 1);
+      u("uRtA", a.rt); u("uRtB", b.rt); u("uPonto", RT ? (b.rt ? b : a).s / RT.linhas / .866 * tela.height * cheio : 1);
       u("uMoA", a.mo || 0); u("uMoB", b.mo || 0); u("uPul", e.pulso); u("uTomA", ...(a.tom || ZERO)); u("uTomB", ...(b.tom || ZERO));
       u("uXA", a.k); u("uXB", b.k); u("uSpA", a.sp); u("uSpB", b.sp); u("uVitA", a.v && !b.v ? 1 : 0); u("uVitral", b.v);
       u("uRA", a.g); u("uRB", b.g); u("uSA", a.s); u("uSB", b.s); u("uOA", a.x, a.y); u("uOB", b.x, b.y); u("uNitA", a.n); u("uNitB", b.n);
       u("uOnda", onda.x, onda.y, calmo ? 9 : onda.t);
       const g = e.glitch; // separacao de cor: duas copias tingidas atras
-      if (g > .06) { u("uTinta", 1, .12, .25, .9); u("uDesl", -g * .06, g * .012); gl.drawArrays(gl.POINTS, 0, N); u("uTinta", .15, .85, 1, .9); u("uDesl", g * .06, -g * .012); gl.drawArrays(gl.POINTS, 0, N); }
-      u("uTinta", 0, 0, 0, 0); u("uDesl", 0, 0); gl.drawArrays(gl.POINTS, 0, N);
+      if (g > .06 && copias) { u("uTinta", 1, .12, .25, .9); u("uDesl", -g * .06, g * .012); gl.drawArrays(gl.POINTS, 0, usa); u("uTinta", .15, .85, 1, .9); u("uDesl", g * .06, -g * .012); gl.drawArrays(gl.POINTS, 0, usa); }
+      u("uTinta", 0, 0, 0, 0); u("uDesl", 0, 0); gl.drawArrays(gl.POINTS, 0, usa);
     }
   };
 })();

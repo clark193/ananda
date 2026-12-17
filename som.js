@@ -48,6 +48,14 @@ window.Som = (() => {
   });
 
   return {
+    async baixar(avisa) { // a musica inteira antes de comecar: a internet nao trava mais o clipe
+      try {
+        const r = await fetch("trilha.mp3"); if (!r.ok || !r.body) throw 0;
+        const total = +r.headers.get("content-length") || 9374824, le = r.body.getReader(), partes = []; let n = 0;
+        for (;;) { const { done, value } = await le.read(); if (done) break; partes.push(value); avisa(Math.min(99, Math.round((n += value.length) / total * 100))); }
+        faixa.src = URL.createObjectURL(new Blob(partes, { type: "audio/mpeg" }));
+      } catch (e) { faixa.src = "trilha.mp3"; } // sem fetch, toca enquanto baixa
+    },
     comecar(t = 0) { // precisa ser chamado dentro do clique
       preparar(); rodando = true; livre = false; rel = t; faixa.volume = .92; faixa.muted = !ligado;
       try { faixa.currentTime = t; } catch (e) { /* ainda sem metadados: comeca do zero */ }

@@ -5,7 +5,7 @@
   const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, camera = $("camera");
   $("convite").textContent = RT.convite; $("plantar").textContent = RT.botao; $("dica").textContent = RT.dica; $("de-novo").textContent = RT.deNovo;
 
-  let w = 0, h = 0, teto = 2, lentos = 0, tremor = 0, soco = 0, chicote = 0, ladoChicote = 1, glitch = 0, clarao = 0;
+  let w = 0, h = 0, tremor = 0, soco = 0, chicote = 0, ladoChicote = 1, glitch = 0, clarao = 0;
   window.Palco = {
     paraGL: (x, y) => [(x / innerWidth * 2 - 1) * innerWidth / innerHeight, 1 - y / innerHeight * 2],
     tremer(f) { tremor = Math.max(tremor, f); }
@@ -16,10 +16,24 @@
   for (let i = 0; i < gi.data.length; i += 4) { gi.data[i] = gi.data[i + 1] = gi.data[i + 2] = R() * 255; gi.data[i + 3] = 255; }
   gx.putImageData(gi, 0, 0); $("grao").style.backgroundImage = `url(${gr.toDataURL()})`;
 
+  /* Qualidade: comeca no maximo e desce sozinha se o aparelho nao acompanhar.
+     [pixels no maximo, fracao das particulas, copias coloridas do glitch] */
+  const NIVEIS = [[2.4e6, 1, true], [1.2e6, .75, true], [6e5, .55, false], [3e5, .5, false]];
+  const unica = $("unica"), ux = unica.getContext("2d", { alpha: false }); let nivel = 0, soma = 0, conta = 0, folga = 1.5;
+  function qualidade(n) { nivel = Math.min(3, n); soma = conta = 0; folga = .5; document.body.dataset.nivel = nivel; Particulas.aliviar(NIVEIS[nivel][1], NIVEIS[nivel][2]); medir(true); }
+  function semPlaca() { // navegador desenhando sem placa de video
+    try { const g = document.createElement("canvas").getContext("webgl"), e = g.getExtension("WEBGL_debug_renderer_info"), n = g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER); g.getExtension("WEBGL_lose_context").loseContext(); return /swiftshader|llvmpipe|softpipe|basic render|software/i.test(n); } catch (e) { return false; }
+  }
+  function observar(bruto) {
+    if (bruto > .7 || (folga -= bruto) > 0 || nivel > 2) return; // aba escondida ou acabou de mudar
+    soma += bruto; if (++conta < 12 || (soma < 1 && conta < 45)) return;
+    const m = soma / conta; soma = conta = 0; if (m > 1 / 42) qualidade(nivel + (m > .06 ? 2 : 1));
+  }
+
   function medir(forca) {
     const W = innerWidth, H = innerHeight; if (!forca && W === w && H === h) return;
-    const novoAsp = Math.abs(W / H - w / h) > .01 || !w; w = W; h = H; const dpr = Math.min(devicePixelRatio || 1, teto);
-    Aura.medir(w, h); Particulas.medir(w, h, dpr); if (novoAsp) Particulas.montar(w / h); Petalas.medir(w, h, Math.min(dpr, 1.5)); Efeitos.medir(w, h, dpr);
+    const novoAsp = Math.abs(W / H - w / h) > .01 || !w; w = W; h = H; const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(NIVEIS[nivel][0] / (w * h)));
+    Aura.medir(w, h, nivel > 2); unica.width = w * dpr; unica.height = h * dpr; Particulas.medir(w, h, dpr); if (novoAsp) Particulas.montar(w / h); Petalas.medir(w, h, Math.min(dpr, 1.5)); Efeitos.medir(w, h, dpr);
   }
   let esperaMedir; addEventListener("resize", () => { clearTimeout(esperaMedir); esperaMedir = setTimeout(medir, 120); });
 
@@ -122,8 +136,7 @@
   let pulso = 0, espectro = 0;
   function quadro(agora) {
     const bruto = (agora - ant) / 1000, dt = Math.min(.05, bruto), t = (agora - t0) / 1000; ant = agora;
-    lentos = limita(lentos + (bruto > .2 ? 0 : bruto > 1 / 38 ? 1 : -1), 0, 100); // aparelho fraco: menos pixels
-    if (lentos > 70 && teto > 1) { lentos = 0; teto = teto > 1.5 ? 1.5 : 1; medir(true); }
+    observar(bruto);
     if (tocando) {
       T = Som.relogio(Math.min(bruto, .25));
       while (prox < deixas.length && deixas[prox].t <= T) { const d = deixas[prox++]; if (T - d.t < .5 || d.t > FIM) d.f(); }
@@ -137,7 +150,8 @@
     tremor *= Math.exp(-dt * 4.5); soco *= Math.exp(-dt * 7); chicote *= Math.exp(-dt * 9); glitch *= Math.exp(-dt * 5.5); clarao *= Math.exp(-dt * 2.6);
     const f = calmo ? 0 : 1, rampa = (a, b) => tocando && T > c(a) && T < c(b) ? (pos - a) / (b - a) : 0, sub = Math.max(rampa(40, 43), rampa(78, 83)) * .14, suga = Math.max(rampa(43, 44), rampa(83, 84)) ** 3 * -.05;
     const esc = 1.07 + f * (batida * .045 + soco * .07 + sub + suga), gi = f * (Math.sin(t * .6) * .6 + Math.sin(t * 61) * tremor * .9 + chicote * ladoChicote * 5);
-    camera.style.transform = `translate3d(${f * (Math.sin(t * 73) * tremor * 13 + chicote * ladoChicote * w * .16)}px, ${f * Math.cos(t * 67) * tremor * 12}px, 0) rotate(${gi}deg) scale(${esc + Math.abs(chicote) * .25 * f})`;
+    const cx = f * (Math.sin(t * 73) * tremor * 13 + chicote * ladoChicote * w * .16), cy = f * Math.cos(t * 67) * tremor * 12, zoom = esc + Math.abs(chicote) * .25 * f;
+    camera.style.transform = nivel > 2 ? "none" : `translate3d(${cx}px, ${cy}px, 0) rotate(${gi}deg) scale(${zoom})`;
     $("clarao").style.opacity = calmo ? 0 : Math.min(.92, clarao);
 
     const F = tocando ? formaEm(T) : { de: 0, para: 0, k: 1 };
@@ -152,10 +166,16 @@
     Aura.desenhar(t + 20 + (tocando ? T * .8 : 0), F.de, F.para, suave(F.k), w / h, pulso, escuro);
     Particulas.desenhar({ t, dt, ...F, pulso, aperto, expl, raio: raioX, bipe, glitch: calmo ? 0 : glitch, queda, entrada: tocando ? limita(T / .6) : 0 });
     Efeitos.desenhar(dt, t); Petalas.desenhar(dt, t); Versos.passo(dt, batida);
+    if (nivel > 2) { // sem placa: junta tudo numa tela so, com a camera feita aqui dentro
+      const e = unica.width / w; ux.setTransform(1, 0, 0, 1, 0, 0); ux.imageSmoothingQuality = "low"; ux.translate(unica.width / 2 + cx * e, unica.height / 2 + cy * e); ux.rotate(gi * Math.PI / 180); ux.scale(zoom * e, zoom * e);
+      for (const n of ["aura", "particulas", "cena", "petalas"]) ux.drawImage($(n), -w / 2, -h / 2, w, h);
+    }
     requestAnimationFrame(quadro);
   }
-  window.Clipe = { tempo: () => T, comecar };
+  window.Clipe = { tempo: () => T, comecar, nivel: () => nivel };
 
   const fonte = document.fonts ? document.fonts.load("800 100px 'Grenze Gotisch'", "Ananda") : Promise.resolve();
-  Promise.race([fonte.catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => { medir(true); requestAnimationFrame(quadro); });
+  Promise.race([fonte.catch(() => {}), new Promise(r => setTimeout(r, 2500))]).then(() => { qualidade(semPlaca() ? 3 : 0); folga = 1.5; requestAnimationFrame(quadro); });
+  const bt = $("plantar"); bt.disabled = true; bt.textContent = "Carregando";
+  Som.baixar(n => { bt.textContent = `Carregando ${n}%`; }).then(() => { bt.disabled = false; bt.textContent = RT.botao; });
 })();

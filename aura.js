@@ -73,8 +73,8 @@ window.Aura = (() => {
   const loc = gl.getAttribLocation(p, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
   return {
-    medir(w, h) { // é tudo desfocado: resolução baixa basta e poupa bateria
-      const e = Math.min(.5, 420 / Math.max(w, h) + .12);
+    medir(w, h, leve) { // é tudo desfocado: resolução baixa basta e poupa bateria
+      const e = leve ? 150 / Math.max(w, h) : Math.min(.5, 420 / Math.max(w, h) + .12);
       tela.width = Math.max(2, w * e | 0); tela.height = Math.max(2, h * e | 0);
       gl.viewport(0, 0, tela.width, tela.height);
     },
